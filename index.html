@@ -45,14 +45,14 @@
 </section>
 
 <section id="s-region">
-  <h1>Школа</h1>
+  <h1>Навчальний заклад</h1>
   <label for="reg"><p>Область</p></label>
   <select id="reg"><option value="">Оберіть область</option><option>Вінницька область</option><option>Волинська область</option><option>Дніпропетровська область</option><option>Донецька область</option><option>Житомирська область</option><option>Закарпатська область</option><option>Запорізька область</option><option>Івано-Франківська область</option><option>Київська область</option><option>Кіровоградська область</option><option>Луганська область</option><option>Львівська область</option><option>Миколаївська область</option><option>Одеська область</option><option>Полтавська область</option><option>Рівненська область</option><option>Сумська область</option><option>Тернопільська область</option><option>Харківська область</option><option>Херсонська область</option><option>Хмельницька область</option><option>Черкаська область</option><option>Чернівецька область</option><option>Чернігівська область</option><option>м. Київ</option><option>АР Крим</option><option>м. Севастополь</option></select>
   <label for="dist" id="ld" hidden><p>Район</p></label>
   <select id="dist" hidden></select>
-  <label for="school-sel" id="ls" hidden><p>Школа</p></label>
+  <label for="school-sel" id="ls" hidden><p>Навчальний заклад</p></label>
   <select id="school-sel" hidden></select>
-  <label for="school" id="lt" hidden><p>Школа (назва або номер)</p></label>
+  <label for="school" id="lt" hidden><p>Навчальний заклад (назва або номер)</p></label>
   <input id="school" type="text" placeholder="Харківський Академічний Ліцей № 45" autocomplete="organization" hidden>
   <div id="r-err" class="err"></div>
   <button id="b-region">Далі</button>
@@ -162,13 +162,13 @@ $("b-name").onclick=function(){
   if(t.length<2){$("n-err").textContent="Вкажіть вчителя (якщо кілька — через кому).";return}
   $("n-err").textContent="";st.fio=v;st.teachers=t;setHash();show("s-region");loadGeo();
 };
-// reg: область → район → школа (списки з таблиць «області», «райони», «школи»)
+// reg: область → район → Навчальний заклад (списки з таблиць «області», «райони», «Навчальний заклад»)
 var GEO=null,SCHL=null;
 function opt(t,v){var o=document.createElement("option");o.textContent=t;o.value=v;return o}
 function loadGeo(){
   if(GEO)return;
   api({action:"geo"}).then(function(d){
-    if(!d.ok||!d.regions||!d.regions.length)return;   // немає таблиць — лишається запасний список і ручне введення школи
+    if(!d.ok||!d.regions||!d.regions.length)return;   // немає таблиць — лишається запасний список і ручне введення Навчальний заклад
     GEO=d;var sel=$("reg");sel.innerHTML="";
     sel.appendChild(opt("Оберіть область",""));
     d.regions.forEach(function(r){sel.appendChild(opt(r,r))});
@@ -186,8 +186,8 @@ function loadSchoolList(r,d){
     if($("reg").value!==r||($("dist").hidden?"":$("dist").value)!==d)return;
     SCHL=(x.ok&&x.list)||[];
     if(SCHL.length){
-      ss.appendChild(opt("Оберіть школу",""));SCHL.forEach(function(n){ss.appendChild(opt(n,n))});
-      ss.appendChild(opt("Моєї школи немає в списку","__other"));
+      ss.appendChild(opt("Оберіть навчальний заклад",""));SCHL.forEach(function(n){ss.appendChild(opt(n,n))});
+      ss.appendChild(opt("Мого навчального закладу немає в списку","__other"));
     }
     syncSchool();
   }).catch(function(){SCHL=[];syncSchool()});
@@ -214,11 +214,11 @@ $("b-region").onclick=function(){
   var sc;
   if(!$("school-sel").hidden){
     var sv=$("school-sel").value;
-    if(sv===""){e.textContent="Оберіть школу.";return}
+    if(sv===""){e.textContent="Оберіть навчальний заклад.";return}
     sc=sv==="__other"?$("school").value:sv;
   }else sc=$("school").value;
   sc=sc.trim().replace(/\s+/g," ");
-  if(sc.length<2){e.textContent="Вкажіть школу.";return}
+  if(sc.length<2){e.textContent="Вкажіть навчальний заклад.";return}
   e.textContent="";st.region=r;st.district=dv;st.school=sc;show("s-class");
 };
 // reg: class
@@ -264,7 +264,7 @@ $("b-pick").onclick=function(){
     $("mailed").textContent=d.mailed?"Копію також надіслано на вашу пошту.":"";
     $("note").hidden=false;toChoice();
   })
-  .catch(function(e){var m=e&&e.message;$("p-err").textContent=m==="exists"?"Ви вже зареєстровані на цю олімпіаду.":m==="closed"?"Реєстрацію на цю олімпіаду закрито.":m==="unavailable"?"Ця олімпіада недоступна для вашої області або району.":"Не вдалося зберегти ("+(m==="missing fields"?"не заповнені область, школа або клас — поверніться назад і перевірте":(e instanceof SyntaxError||m==="Failed to fetch")?"сервер не відповідає: не оновлено розгортання або немає дозволів":m)+"). Спробуйте ще раз."})
+  .catch(function(e){var m=e&&e.message;$("p-err").textContent=m==="exists"?"Ви вже зареєстровані на цю олімпіаду.":m==="closed"?"Реєстрацію на цю олімпіаду закрито.":m==="unavailable"?"Ця олімпіада недоступна для вашої області або району.":"Не вдалося зберегти ("+(m==="missing fields"?"не заповнені область, Навчальний заклад або клас — поверніться назад і перевірте":(e instanceof SyntaxError||m==="Failed to fetch")?"сервер не відповідає: не оновлено розгортання або немає дозволів":m)+"). Спробуйте ще раз."})
   .finally(function(){btn.disabled=false;btn.textContent="Завершити реєстрацію"});
 };
 // login: code
