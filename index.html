@@ -303,9 +303,11 @@ function stamp(ctx,w,h){
   ctx.restore();
 }
 // Кнопка «Завантажити завдання» — лише для завдань, у таблиці яких указано «файл»
-function addDownload(box,bytes,name){
-  var a=document.createElement("a");a.className="tgl";a.textContent="Завантажити завдання (PDF)";
-  a.href=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));a.download=name;
+function addDownload(box,bytes,name,mime){
+  mime=mime||"application/pdf";
+  var a=document.createElement("a");a.className="tgl";
+  a.textContent=mime==="application/pdf"?"Завантажити завдання (PDF)":"Завантажити завдання";
+  a.href=URL.createObjectURL(new Blob([bytes],{type:mime}));a.download=name;
   box.parentNode.insertBefore(a,box);
 }
 async function renderPdf(bytes,box){
@@ -328,6 +330,24 @@ async function renderPdf(bytes,box){
     var img=new Image();img.className="page";img.alt="Сторінка "+n;img.draggable=false;
     img.src=cv.toDataURL("image/jpeg",.85);box.appendChild(img);
   }
+}
+async function renderImage(bytes,mime,box){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(new Blob([bytes],{type:mime})),im=new Image();
+    im.onload=function(){
+      var cw=Math.min(box.clientWidth||700,1000),dpr=Math.min(window.devicePixelRatio||1,2);
+      var w=Math.min(im.naturalWidth,Math.floor(cw*dpr)),h=Math.floor(im.naturalHeight*w/im.naturalWidth);
+      var cv=document.createElement("canvas");cv.width=w;cv.height=h;
+      var ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);
+      ctx.drawImage(im,0,0,w,h);
+      stamp(ctx,w,h);
+      var out=new Image();out.className="page";out.alt="Завдання";out.draggable=false;
+      out.src=cv.toDataURL("image/jpeg",.85);box.appendChild(out);
+      URL.revokeObjectURL(url);res();
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);rej(new Error("img"))};
+    im.src=url;
+  });
 }
 var tmr=null;
 var OKEXT=["pdf","jpg","jpeg","png","webp","heic","doc","docx","txt"];
@@ -442,10 +462,11 @@ async function openExam(){
     for(var i=0;i<r.files.length;i++){
       var box=$("pg"+i),p=await api({action:"pdf",code:st.code,id:r.files[i].id});
       if(!p.ok)throw new Error("pdf");
-      var bytes=b64ToBytes(p.b64);
+      var bytes=b64ToBytes(p.b64),mime=p.mime||(r.mimes||[])[i]||"application/pdf";
       box.innerHTML="";
-      if((r.dl||[])[i])addDownload(box,bytes,r.files[i].name||("Завдання-"+(i+1)+".pdf"));
-      await renderPdf(bytes,box);
+      if((r.dl||[])[i])addDownload(box,bytes,r.files[i].name||("Завдання-"+(i+1)),mime);
+      if(mime==="application/pdf")await renderPdf(bytes,box);
+      else await renderImage(bytes,mime,box);
     }
     $("b-send").hidden=false;
   }catch(e){
