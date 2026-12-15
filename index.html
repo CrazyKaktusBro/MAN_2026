@@ -392,6 +392,8 @@ function answerHtml(n,type,opts){
         return '<label class="opt"><input type="'+(one?'radio':'checkbox')+'"'+(one?' name="q'+n+'"':'')+' value="'+esc(o)+'"><span>'+esc(o)+'</span></label>';
       }).join("")+'</div>';
   }
+  if(type==="tf2")return singleHtml(n,["Правда","Неправда"]);
+  if(type==="tf1")return singleHtml(n,["True","False"]);
   return '<label class="upbtn">Додати файл відповіді<input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,.txt" data-k="'+n+'"></label><div class="flist" id="fl'+n+'"></div>';
 }
 function saveTexts(final){
