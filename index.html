@@ -382,6 +382,12 @@ function uploadFiles(k,files,list){
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function getVal(x){return x.tagName==="TEXTAREA"?x.value:Array.prototype.filter.call(x.querySelectorAll("input"),function(c){return c.checked}).map(function(c){return c.value}).join("\n")}
 function answerEls(){return document.querySelectorAll("#tasks textarea, #tasks .test")}
+function singleHtml(n,opts){
+  return '<div class="test" data-k="'+n+'"><p>Оберіть одну відповідь:</p>'
+    +opts.map(function(o){
+      return '<label class="opt"><input type="radio" name="q'+n+'" value="'+esc(o)+'"><span>'+esc(o)+'</span></label>';
+    }).join("")+'</div>';
+}
 function answerHtml(n,type,opts){
   if(type==="text")return '<label for="tx'+n+'"><p>Ваша відповідь</p></label><textarea id="tx'+n+'" data-k="'+n+'" maxlength="20000"></textarea>';
   if(type==="test1"||type==="test2"){
