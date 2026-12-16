@@ -165,11 +165,12 @@ function next(){
     var w=$("work");w.innerHTML="";
     for(var k=1;k<=d.n;k++){
       var t=document.createElement("div");t.className="task";
-      var h=document.createElement("h2");h.textContent="Завдання "+k;t.appendChild(h);
+      var ty=(d.types||[])[k-1];
+      var h=document.createElement("h2");h.textContent="Завдання "+k+(TYPELBL[ty]?" · "+TYPELBL[ty]:"");t.appendChild(h);
       var fb=document.createElement("div");fb.className="files";t.appendChild(fb);
       var mine=d.files.filter(function(f){return f.task===k});
       if(!mine.length){var p=document.createElement("p");p.textContent="Учень не додав відповіді до цього завдання.";fb.appendChild(p)}
-      mine.forEach(function(f){var b=document.createElement("div");fb.appendChild(b);showFile(b,f)});
+      mine.forEach(function(f){var b=document.createElement("div");fb.appendChild(b);showFile(b,f,ty)});
       var l=document.createElement("label");l.setAttribute("for","sc"+k);var lp=document.createElement("p");lp.textContent="Бали за завдання "+k;l.appendChild(lp);t.appendChild(l);
       var i=document.createElement("input");i.type="text";i.id="sc"+k;i.className="score";i.setAttribute("inputmode","decimal");i.setAttribute("autocomplete","off");i.placeholder="0";t.appendChild(i);
       w.appendChild(t);
@@ -177,13 +178,14 @@ function next(){
     $("b3").hidden=false;
   }).catch(function(){$("work").innerHTML="";$("e3").textContent="Немає зв’язку із сервером."});
 }
-async function showFile(box,f){
+var TYPELBL={text:"Текстова відповідь",file:"Файли",test1:"Тест: кілька відповідей",test2:"Тест: одна відповідь",tf1:"True / False",tf2:"Правда / Неправда"};
+async function showFile(box,f,type){
   box.textContent="Завантаження: "+f.name+"…";
   try{
     var r=await api(Object.assign({action:"g_file",leaf:st.leaf,klass:st.klass,code:st.code,id:f.id},auth()));
     if(!r.ok)throw 0;
     var bytes=b64ToBytes(r.b64),ext=f.name.split(".").pop().toLowerCase();box.textContent="";
-    if(["jpg","jpeg","png","webp"].indexOf(ext)>=0){
+    if(["jpg","jpeg","png","webp","gif"].indexOf(ext)>=0){
       var im=new Image();im.alt=f.name;im.src=URL.createObjectURL(new Blob([bytes],{type:"image/"+(ext==="jpg"?"jpeg":ext)}));box.appendChild(im);
     }else if(ext==="pdf"){
       await initPdf();
@@ -194,7 +196,17 @@ async function showFile(box,f){
         await page.render({canvasContext:cv.getContext("2d"),viewport:v}).promise;box.appendChild(cv);
       }
     }else if(ext==="txt"){
-      var pre=document.createElement("pre");pre.textContent=new TextDecoder().decode(bytes);box.appendChild(pre);
+      var txt=new TextDecoder().decode(bytes);
+      var isAns=/текст\.txt$/i.test(f.name);               // відповідь з поля (текст / тест / правда-брехня)
+      var choice=type==="test1"||type==="test2"||type==="tf1"||type==="tf2";
+      if(isAns&&!txt.trim()){var e0=document.createElement("p");e0.textContent="Відповідь порожня.";box.appendChild(e0)}
+      else if(isAns&&choice){
+        var ul=document.createElement("ul");
+        txt.split("\n").filter(function(s){return s.trim()!==""}).forEach(function(s){var li=document.createElement("li");li.textContent=s;ul.appendChild(li)});
+        box.appendChild(ul);
+      }else{
+        var pre=document.createElement("pre");pre.style.whiteSpace="pre-wrap";pre.textContent=txt;box.appendChild(pre);
+      }
     }else{
       var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bytes]));a.download=f.name;a.textContent="Завантажити файл: "+f.name;box.appendChild(a);
     }
