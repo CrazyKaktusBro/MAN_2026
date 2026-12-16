@@ -198,10 +198,10 @@ async function showFile(box,f,type){
     }else if(ext==="txt"){
       var txt=new TextDecoder().decode(bytes);
       var isAns=/текст\.txt$/i.test(f.name);               // відповідь з поля (текст / тест / правда-брехня)
-      var choice=type==="test1"||type==="test2"||type==="tf1"||type==="tf2"||type==="match";
+      var choice=type==="test1"||type==="test2"||type==="tf1"||type==="tf2"||type==="match"||type==="seq";
       if(isAns&&!txt.trim()){var e0=document.createElement("p");e0.textContent="Відповідь порожня.";box.appendChild(e0)}
       else if(isAns&&choice){
-        var ul=document.createElement("ul");
+        var ul=document.createElement(type==="seq"?"ol":"ul");
         txt.split("\n").filter(function(s){return s.trim()!==""}).forEach(function(s){var li=document.createElement("li");li.textContent=s;ul.appendChild(li)});
         box.appendChild(ul);
       }else{
