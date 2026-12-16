@@ -178,7 +178,7 @@ function next(){
     $("b3").hidden=false;
   }).catch(function(){$("work").innerHTML="";$("e3").textContent="Немає зв’язку із сервером."});
 }
-var TYPELBL={text:"Текстова відповідь",file:"Файли",test1:"Тест: кілька відповідей",test2:"Тест: одна відповідь",tf1:"True / False",tf2:"Правда / Неправда"};
+var TYPELBL={text:"Текстова відповідь",file:"Файли",test1:"Тест: кілька відповідей",test2:"Тест: одна відповідь",tf1:"True / False",tf2:"Правда / Неправда", match:"Відповідність"};
 async function showFile(box,f,type){
   box.textContent="Завантаження: "+f.name+"…";
   try{
@@ -198,7 +198,7 @@ async function showFile(box,f,type){
     }else if(ext==="txt"){
       var txt=new TextDecoder().decode(bytes);
       var isAns=/текст\.txt$/i.test(f.name);               // відповідь з поля (текст / тест / правда-брехня)
-      var choice=type==="test1"||type==="test2"||type==="tf1"||type==="tf2";
+      var choice=type==="test1"||type==="test2"||type==="tf1"||type==="tf2"||type==="match";
       if(isAns&&!txt.trim()){var e0=document.createElement("p");e0.textContent="Відповідь порожня.";box.appendChild(e0)}
       else if(isAns&&choice){
         var ul=document.createElement("ul");
