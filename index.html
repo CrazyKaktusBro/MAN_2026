@@ -400,6 +400,17 @@ function answerHtml(n,type,opts){
   }
   if(type==="tf2")return singleHtml(n,["Правда","Неправда"]);
   if(type==="tf1")return singleHtml(n,["True","False"]);
+  if(type==="match"){
+    if(!opts||!opts.l||!opts.l.length||!opts.r||!opts.r.length)return '<p class="err" style="min-height:0">Варіанти відповідей не задано. Зверніться до організатора.</p>';
+      var h='<div class="test" data-k="'+n+'"><p>Оберіть для кожного рядка одну відповідь:</p><div style="overflow-x:auto"><table class="match"><thead><tr><th></th>'
+        +opts.r.map(function(o){return '<th>'+esc(o)+'</th>'}).join("")+'</tr></thead><tbody>';
+      opts.l.forEach(function(l,i){
+        h+='<tr><th scope="row">'+esc(l)+'</th>'+opts.r.map(function(o){
+          return '<td><input type="radio" name="q'+n+'_'+i+'" value="'+esc(l+" → "+o)+'" aria-label="'+esc(l+" → "+o)+'"></td>';
+        }).join("")+'</tr>';
+    });
+    return h+'</tbody></table></div></div>';
+  }
   return '<label class="upbtn">Додати файл відповіді<input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,.txt" data-k="'+n+'"></label><div class="flist" id="fl'+n+'"></div>';
 }
 function saveTexts(final){
