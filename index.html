@@ -511,7 +511,7 @@ async function openExam(){
     startExam();
     answerEls().forEach(function(x){
       var v=(st.texts||{})[x.dataset.k]||"";
-      if(x.classList.contains("seq")){initSeq(x,v);x.dataset.saved=v||getVal(x);return}F
+      if(x.classList.contains("seq")){initSeq(x,v);x.dataset.saved=v||getVal(x);return}
       if(x.tagName==="TEXTAREA"){x.value=v;x.onblur=saveTexts}
       else{
         var picked=v.split("\n");
