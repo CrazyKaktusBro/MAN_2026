@@ -380,8 +380,48 @@ function uploadFiles(k,files,list){
 }
 // Час вийшов: блокуємо додавання файлів; усе вже завантажене лишається збереженим
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
-function getVal(x){return x.tagName==="TEXTAREA"?x.value:Array.prototype.filter.call(x.querySelectorAll("input"),function(c){return c.checked}).map(function(c){return c.value}).join("\n")}
+function getVal(x){
+  if(x.tagName==="TEXTAREA")return x.value;
+  if(x.classList.contains("seq"))return Array.prototype.map.call(x.querySelectorAll("li"),function(li){return li.dataset.v}).join("\n");
+  return Array.prototype.filter.call(x.querySelectorAll("input"),function(c){return c.checked}).map(function(c){return c.value}).join("\n");
+}
 function answerEls(){return document.querySelectorAll("#tasks textarea, #tasks .test")}
+  function seqHtml(n,opts){
+  if(!opts||!opts.length)return '<p class="err" style="min-height:0">Варіанти відповідей не задано. Зверніться до організатора.</p>';
+  return '<div class="test seq" data-k="'+n+'"><p>Розташуйте елементи в правильному порядку (зверху — перший). Перетягуйте або користуйтесь стрілками:</p><ol class="seqlist">'
+    +opts.map(function(o){
+      return '<li class="opt" draggable="true" data-v="'+esc(o)+'"><span class="t">'+esc(o)+'</span><button type="button" class="back up" aria-label="Вище">↑</button><button type="button" class="back dn" aria-label="Нижче">↓</button></li>';
+    }).join("")+'</ol></div>';
+}
+function initSeq(x,v){
+  var ol=x.querySelector("ol"),items=Array.prototype.slice.call(ol.children),order=v?v.split("\n"):null;
+  if(order){
+    items.sort(function(a,b){var ia=order.indexOf(a.dataset.v),ib=order.indexOf(b.dataset.v);return (ia<0?999:ia)-(ib<0?999:ib)});
+  }else{
+    for(var i=items.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=items[i];items[i]=items[j];items[j]=t}
+  }
+  items.forEach(function(li){ol.appendChild(li)});
+  var changed=function(){clearTimeout(x._t);x._t=setTimeout(saveTexts,1200)},drag=null;
+  ol.onclick=function(e){
+    var b=e.target.closest("button");if(!b||x.classList.contains("locked"))return;
+    var li=b.closest("li");
+    if(b.classList.contains("up")&&li.previousElementSibling)ol.insertBefore(li,li.previousElementSibling);
+    else if(b.classList.contains("dn")&&li.nextElementSibling)ol.insertBefore(li.nextElementSibling,li);
+    changed();
+  };
+  ol.ondragstart=function(e){
+    if(x.classList.contains("locked")){e.preventDefault();return}
+    drag=e.target.closest("li");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain","");
+  };
+  ol.ondragover=function(e){
+    if(!drag)return;e.preventDefault();
+    var li=e.target.closest("li");if(!li||li===drag)return;
+    var r=li.getBoundingClientRect();
+    ol.insertBefore(drag,e.clientY<r.top+r.height/2?li:li.nextSibling);
+  };
+  ol.ondrop=function(e){e.preventDefault()};
+  ol.ondragend=function(){drag=null;changed()};
+}
 function singleHtml(n,opts){
   return '<div class="test" data-k="'+n+'"><p>Оберіть одну відповідь:</p>'
     +opts.map(function(o){
@@ -411,6 +451,7 @@ function answerHtml(n,type,opts){
     });
     return h+'</tbody></table></div></div>';
   }
+  if(type==="seq")return seqHtml(n,opts);
   return '<label class="upbtn">Додати файл відповіді<input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,.txt" data-k="'+n+'"></label><div class="flist" id="fl'+n+'"></div>';
 }
 function saveTexts(final){
@@ -433,6 +474,7 @@ function endExam(){
   document.querySelectorAll("#tasks .fi button").forEach(function(x){x.remove()});
   document.querySelectorAll("#tasks textarea").forEach(function(x){x.readOnly=true});
   document.querySelectorAll("#tasks .test input").forEach(function(x){x.disabled=true});
+  document.querySelectorAll("#tasks .seq").forEach(function(x){x.classList.add("locked");x.querySelectorAll("button").forEach(function(b){b.disabled=true});x.querySelectorAll("li").forEach(function(li){li.draggable=false})});
   $("b-send").hidden=true;$("sure").hidden=true;
   $("x-err").textContent="Олімпіаду завершено. Зберігаємо відповіді…";
   saveTexts(true).then(function(){
@@ -469,6 +511,7 @@ async function openExam(){
     startExam();
     answerEls().forEach(function(x){
       var v=(st.texts||{})[x.dataset.k]||"";
+      if(x.classList.contains("seq")){initSeq(x,v);x.dataset.saved=v||getVal(x);return}F
       if(x.tagName==="TEXTAREA"){x.value=v;x.onblur=saveTexts}
       else{
         var picked=v.split("\n");
